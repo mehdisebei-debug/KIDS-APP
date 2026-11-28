@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation'
 import { MOCK_ACTIVITIES } from '@/lib/data/mock-activities'
 import { CATEGORY_LABELS } from '@/lib/types/activity'
 import { ageRangeLabel, priceLabel } from '@/lib/utils/format'
+import { FOCUS_RING } from '@/lib/utils/styles'
+import CategoryBadge from '@/components/ui/CategoryBadge'
 
 interface ActivityPageProps {
   params: { id: string }
@@ -20,12 +22,12 @@ export default function ActivityPage({ params }: ActivityPageProps) {
 
   return (
     <div className="space-y-6">
-      <Link href="/liste" className="text-sm text-indigo-600 hover:underline">
+      <Link href="/liste" className={`inline-flex min-h-11 items-center text-sm font-bold text-brand-ink hover:underline ${FOCUS_RING}`}>
         ← Retour à la liste
       </Link>
 
       {/* Visuel placeholder */}
-      <div className="flex h-48 items-center justify-center rounded-3xl bg-indigo-50 text-7xl md:h-64">
+      <div className="flex h-48 items-center justify-center rounded-3xl bg-surface text-7xl md:h-64">
         <span role="img" aria-label={label}>
           {emoji}
         </span>
@@ -33,45 +35,43 @@ export default function ActivityPage({ params }: ActivityPageProps) {
 
       <div>
         <div className="mb-2 flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
-            {label}
-          </span>
+          <CategoryBadge category={activity.category} />
           {activity.verified && (
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+            <span className="rounded-full bg-surface px-3 py-1 text-xs font-medium text-ink-soft">
               ✓ Vérifié
             </span>
           )}
         </div>
-        <h1 className="mb-1 text-2xl font-bold md:text-3xl">{activity.name}</h1>
-        <p className="text-sm text-gray-600">
+        <h1 className="mb-1 font-display text-2xl font-extrabold text-ink md:text-3xl">{activity.name}</h1>
+        <p className="text-sm text-ink-soft">
           ⭐ {activity.avg_rating.toFixed(1)} · {activity.reviews_count} avis
         </p>
       </div>
 
       {/* Infos clés */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-gray-100 bg-white p-4">
-          <p className="text-xs text-gray-500">Âge</p>
+        <div className="rounded-2xl bg-white p-4 shadow-card">
+          <p className="text-xs text-muted">Âge</p>
           <p className="font-semibold">👶 {ageRangeLabel(activity.age_min, activity.age_max)}</p>
         </div>
-        <div className="rounded-2xl border border-gray-100 bg-white p-4">
-          <p className="text-xs text-gray-500">Prix</p>
+        <div className="rounded-2xl bg-white p-4 shadow-card">
+          <p className="text-xs text-muted">Prix</p>
           <p className="font-semibold">💶 {priceLabel(activity.price_min, activity.price_max)}</p>
         </div>
-        <div className="rounded-2xl border border-gray-100 bg-white p-4">
-          <p className="text-xs text-gray-500">Adresse</p>
+        <div className="rounded-2xl bg-white p-4 shadow-card">
+          <p className="text-xs text-muted">Adresse</p>
           <p className="text-sm font-semibold">📍 {activity.address}</p>
         </div>
       </div>
 
       <section>
-        <h2 className="mb-2 font-semibold">À propos</h2>
-        <p className="text-gray-700">{activity.description}</p>
+        <h2 className="mb-2 font-display font-bold text-ink">À propos</h2>
+        <p className="text-ink-soft">{activity.description}</p>
       </section>
 
       <section>
-        <h2 className="mb-2 font-semibold">Horaires</h2>
-        <ul className="space-y-1 text-sm text-gray-700">
+        <h2 className="mb-2 font-display font-bold text-ink">Horaires</h2>
+        <ul className="space-y-1 text-sm text-ink-soft">
           {Object.entries(activity.opening_hours).map(([days, hours]) => (
             <li key={days} className="flex justify-between rounded-lg bg-white px-3 py-2">
               <span className="capitalize">{days}</span>
@@ -82,12 +82,12 @@ export default function ActivityPage({ params }: ActivityPageProps) {
       </section>
 
       <section>
-        <h2 className="mb-2 font-semibold">Tags</h2>
+        <h2 className="mb-2 font-display font-bold text-ink">Tags</h2>
         <div className="flex flex-wrap gap-2">
           {activity.tags.map((tag) => (
             <span
               key={tag}
-              className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700"
+              className="rounded-full bg-surface px-3 py-1 text-xs text-ink-soft"
             >
               #{tag}
             </span>

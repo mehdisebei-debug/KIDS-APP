@@ -23,7 +23,7 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
         value={filters.search_query}
         onChange={(e) => onChange({ ...filters, search_query: e.target.value })}
         placeholder="Rechercher une activité, un tag..."
-        className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+        className="w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-brand-ink focus:ring-2 focus:ring-brand-tint"
       />
 
       {/* Catégories : pastilles scrollables sur mobile */}
@@ -37,8 +37,8 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
               onClick={() => toggleCategory(category)}
               className={`shrink-0 rounded-full border px-3 py-1.5 text-sm transition ${
                 active
-                  ? 'border-indigo-600 bg-indigo-600 text-white'
-                  : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
+                  ? 'border-brand-tint bg-brand-tint text-brand-ink'
+                  : 'border-line bg-white text-ink-soft hover:bg-surface'
               }`}
             >
               {emoji} {label}
@@ -48,13 +48,13 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
       </div>
 
       {/* Filtre d'âge — en années dans l'UI (converti en mois pour les requêtes) */}
-      <div className="flex flex-wrap items-center gap-4 text-sm text-gray-700">
+      <div className="flex flex-wrap items-center gap-4 text-sm text-ink-soft">
         <label className="flex items-center gap-2">
           Âge de
           <select
             value={filters.age_min}
             onChange={(e) => onChange({ ...filters, age_min: Number(e.target.value) })}
-            className="rounded-lg border border-gray-200 bg-white px-2 py-1"
+            className="rounded-lg border border-line bg-white px-2 py-1 text-ink"
           >
             {[0, 1, 2, 3, 4, 5].map((year) => (
               <option key={year} value={year}>
@@ -66,7 +66,7 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
           <select
             value={filters.age_max}
             onChange={(e) => onChange({ ...filters, age_max: Number(e.target.value) })}
-            className="rounded-lg border border-gray-200 bg-white px-2 py-1"
+            className="rounded-lg border border-line bg-white px-2 py-1 text-ink"
           >
             {[1, 2, 3, 4, 5, 6].map((year) => (
               <option key={year} value={year}>
@@ -81,7 +81,7 @@ export default function FilterBar({ filters, onChange }: FilterBarProps) {
             type="checkbox"
             checked={filters.price_max === 0}
             onChange={(e) => onChange({ ...filters, price_max: e.target.checked ? 0 : null })}
-            className="h-4 w-4 rounded border-gray-300"
+            className="h-4 w-4 rounded border-line accent-brand-ink"
           />
           Gratuit uniquement
         </label>

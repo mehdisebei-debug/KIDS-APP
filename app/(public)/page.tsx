@@ -6,6 +6,7 @@ import { MOCK_ACTIVITIES } from '@/lib/data/mock-activities'
 import { createPublicServerClient } from '@/lib/supabase/server'
 import ActivityCard from '@/components/activity/ActivityCard'
 import EventCard from '@/components/activity/EventCard'
+import { FOCUS_RING } from '@/lib/utils/styles'
 
 const CATEGORIES = Object.keys(CATEGORY_LABELS) as Category[]
 
@@ -42,24 +43,24 @@ export default async function HomePage() {
   return (
     <div className="space-y-10">
       {/* Hero */}
-      <section className="rounded-3xl bg-indigo-600 px-6 py-10 text-white md:px-10 md:py-14">
-        <h1 className="mb-3 text-2xl font-bold md:text-4xl">
+      <section className="rounded-3xl bg-brand-tint px-6 py-10 text-ink md:px-10 md:py-14">
+        <h1 className="mb-3 font-display text-2xl font-extrabold md:text-4xl">
           Des sorties pour les 0-6 ans, près de chez toi 🎈
         </h1>
-        <p className="mb-6 max-w-xl text-indigo-100">
+        <p className="mb-6 max-w-xl text-ink-soft">
           Parcs, spectacles, ateliers, aires de jeux... Toutes les activités pour enfants en
           Île-de-France, au même endroit.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">
           <Link
             href="/liste"
-            className="rounded-xl bg-white px-5 py-2.5 text-center font-medium text-indigo-700 transition hover:bg-indigo-50"
+            className={`inline-flex min-h-11 items-center justify-center rounded-full bg-white px-5 font-display font-bold text-brand-ink shadow-card transition-colors hover:bg-surface ${FOCUS_RING}`}
           >
             Explorer les activités
           </Link>
           <Link
             href="/carte"
-            className="rounded-xl border border-indigo-300 px-5 py-2.5 text-center font-medium text-white transition hover:bg-indigo-500"
+            className={`inline-flex min-h-11 items-center justify-center rounded-full border border-line px-5 font-display font-bold text-ink-soft transition-colors hover:bg-white ${FOCUS_RING}`}
           >
             Voir la carte
           </Link>
@@ -68,7 +69,7 @@ export default async function HomePage() {
 
       {/* Catégories */}
       <section>
-        <h2 className="mb-4 text-lg font-semibold md:text-xl">Par catégorie</h2>
+        <h2 className="mb-4 font-display text-lg font-bold text-ink md:text-xl">Par catégorie</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           {CATEGORIES.map((category) => {
             const { label, emoji } = CATEGORY_LABELS[category]
@@ -76,10 +77,10 @@ export default async function HomePage() {
               <Link
                 key={category}
                 href={`/liste?categorie=${category}`}
-                className="flex flex-col items-center gap-2 rounded-2xl border border-gray-100 bg-white p-4 text-center shadow-sm transition hover:shadow-md"
+                className="flex flex-col items-center gap-2 rounded-2xl bg-white p-4 text-center shadow-card transition hover:shadow-raised"
               >
                 <span className="text-3xl">{emoji}</span>
-                <span className="text-xs font-medium text-gray-700">{label}</span>
+                <span className="text-xs font-medium text-ink-soft">{label}</span>
               </Link>
             )
           })}
@@ -89,20 +90,20 @@ export default async function HomePage() {
       {/* Événements à venir — données réelles Supabase (import OpenAgenda + admin) */}
       <section>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold md:text-xl">Événements à venir 🎪</h2>
+          <h2 className="font-display text-lg font-bold text-ink md:text-xl">Événements à venir 🎪</h2>
           <Link
             href="/liste?categorie=EVENEMENT"
-            className="text-sm font-medium text-indigo-600 hover:underline"
+            className="text-sm font-bold text-brand-ink hover:underline"
           >
             Tout voir →
           </Link>
         </div>
         {eventsError ? (
-          <p className="rounded-2xl border border-gray-100 bg-white p-6 text-sm text-gray-500">
+          <p className="rounded-2xl bg-white p-6 text-sm text-muted shadow-card">
             Impossible de charger les événements pour le moment.
           </p>
         ) : events.length === 0 ? (
-          <p className="rounded-2xl border border-gray-100 bg-white p-6 text-sm text-gray-500">
+          <p className="rounded-2xl bg-white p-6 text-sm text-muted shadow-card">
             Aucun événement à venir — revenez bientôt !
           </p>
         ) : (
@@ -117,8 +118,8 @@ export default async function HomePage() {
       {/* Activités mises en avant */}
       <section>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold md:text-xl">Les mieux notées</h2>
-          <Link href="/liste" className="text-sm font-medium text-indigo-600 hover:underline">
+          <h2 className="font-display text-lg font-bold text-ink md:text-xl">Les mieux notées</h2>
+          <Link href="/liste" className="text-sm font-bold text-brand-ink hover:underline">
             Tout voir →
           </Link>
         </div>

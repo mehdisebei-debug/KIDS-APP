@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { EventRow } from '@/lib/types/event'
+import { CATEGORY_STYLES } from '@/lib/types/activity'
 import { ageRangeLabel, priceLabel } from '@/lib/utils/format'
 
 interface EventCardProps {
@@ -23,7 +24,7 @@ export default function EventCard({ event }: EventCardProps) {
   return (
     <Link
       href={`/evenement/${event.id}`}
-      className="block overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition hover:shadow-md"
+      className="block overflow-hidden rounded-2xl bg-white shadow-card transition hover:shadow-raised"
     >
       {/* Image de l'événement, ou visuel placeholder */}
       {event.image_url ? (
@@ -37,7 +38,9 @@ export default function EventCard({ event }: EventCardProps) {
           />
         </div>
       ) : (
-        <div className="flex h-32 items-center justify-center bg-yellow-100 text-5xl md:h-40">
+        <div
+          className={`flex h-32 items-center justify-center text-5xl md:h-40 ${CATEGORY_STYLES.EVENEMENT.bg}`}
+        >
           <span role="img" aria-label="Événement">
             🎪
           </span>
@@ -45,15 +48,15 @@ export default function EventCard({ event }: EventCardProps) {
       )}
 
       <div className="space-y-1.5 p-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-indigo-600">
+        <p className="text-xs font-bold uppercase tracking-wide text-brand-ink">
           {dateRangeLabel(event)}
           {event.city ? ` · ${event.city}` : ''}
         </p>
-        <h3 className="line-clamp-2 font-semibold text-gray-900">{event.name}</h3>
+        <h3 className="line-clamp-2 font-display font-bold text-ink">{event.name}</h3>
         {event.description && (
-          <p className="line-clamp-2 text-sm text-gray-500">{event.description}</p>
+          <p className="line-clamp-2 text-sm text-ink-soft">{event.description}</p>
         )}
-        <p className="pt-1 text-xs text-gray-500">
+        <p className="pt-1 text-xs text-muted">
           {ageRangeLabel(event.age_min, event.age_max)} ·{' '}
           {priceLabel(event.price_min, event.price_max)}
         </p>
