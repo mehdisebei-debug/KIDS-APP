@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { FOCUS_RING } from '@/lib/utils/styles'
 
 interface ErrorStateProps {
   message: string // message humain, jamais une erreur technique brute
@@ -19,7 +20,7 @@ export default function ErrorState({ message, retryHref }: ErrorStateProps) {
       {retryHref && (
         <Link
           href={retryHref}
-          className="mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-5 font-display text-sm font-bold text-brand-ink shadow-card transition-colors hover:bg-brand-tint"
+          className={`mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-5 font-display text-sm font-bold text-brand-ink shadow-card transition-colors hover:bg-brand-tint ${FOCUS_RING}`}
         >
           Réessayer
         </Link>

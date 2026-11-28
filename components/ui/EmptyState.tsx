@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { FOCUS_RING } from '@/lib/utils/styles'
 
 interface EmptyStateAction {
   label: string
@@ -24,7 +25,7 @@ export default function EmptyState({ emoji, title, hint, action }: EmptyStatePro
       {action && (
         <Link
           href={action.href}
-          className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-tint px-5 font-display text-sm font-bold text-brand-ink transition-colors hover:bg-surface"
+          className={`mt-4 inline-flex min-h-11 items-center rounded-full bg-brand-tint px-5 font-display text-sm font-bold text-brand-ink transition-colors hover:bg-surface ${FOCUS_RING}`}
         >
           {action.label}
         </Link>

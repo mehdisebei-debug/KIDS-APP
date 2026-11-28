@@ -1,6 +1,7 @@
 'use client'
 
 import { CATEGORY_STYLES, type Category } from '@/lib/types/activity'
+import { FOCUS_RING } from '@/lib/utils/styles'
 
 interface ChipProps {
   label: string
@@ -22,7 +23,7 @@ export default function Chip({ label, emoji, active, onClick, tone }: ChipProps)
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 font-body text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ink ${
+      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 font-body text-sm font-medium transition-colors ${FOCUS_RING} ${
         active ? activeClasses : 'bg-white text-ink-soft shadow-card hover:bg-surface'
       }`}
     >

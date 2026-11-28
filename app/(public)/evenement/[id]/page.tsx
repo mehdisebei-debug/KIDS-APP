@@ -3,7 +3,10 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { EventRow } from '@/lib/types/event'
 import { createPublicServerClient } from '@/lib/supabase/server'
+import { CATEGORY_STYLES } from '@/lib/types/activity'
 import { ageRangeLabel, eventDateRangeLabel, eventVenueLabel, priceLabel } from '@/lib/utils/format'
+import { FOCUS_RING } from '@/lib/utils/styles'
+import ErrorState from '@/components/ui/ErrorState'
 
 interface EventPageProps {
   params: { id: string }
@@ -32,12 +35,10 @@ export default async function EventPage({ params }: EventPageProps) {
   if (error) {
     return (
       <div className="space-y-4">
-        <Link href="/" className="text-sm text-indigo-600 hover:underline">
+        <Link href="/" className={`inline-flex min-h-11 items-center text-sm font-bold text-brand-ink hover:underline ${FOCUS_RING}`}>
           ← Retour à l&apos;accueil
         </Link>
-        <p className="rounded-2xl border border-gray-100 bg-white p-6 text-sm text-gray-500">
-          Impossible de charger cet événement pour le moment.
-        </p>
+        <ErrorState message="Impossible de charger cet événement pour le moment." />
       </div>
     )
   }
@@ -51,7 +52,7 @@ export default async function EventPage({ params }: EventPageProps) {
 
   return (
     <div className="space-y-6">
-      <Link href="/" className="text-sm text-indigo-600 hover:underline">
+      <Link href="/" className={`inline-flex min-h-11 items-center text-sm font-bold text-brand-ink hover:underline ${FOCUS_RING}`}>
         ← Retour
       </Link>
 
@@ -67,7 +68,7 @@ export default async function EventPage({ params }: EventPageProps) {
           />
         </div>
       ) : (
-        <div className="flex h-48 items-center justify-center rounded-3xl bg-yellow-100 text-7xl md:h-64">
+        <div className={`flex h-48 items-center justify-center rounded-3xl text-7xl md:h-64 ${CATEGORY_STYLES.EVENEMENT.bg}`}>
           <span role="img" aria-label="Événement">
             🎪
           </span>
@@ -75,32 +76,32 @@ export default async function EventPage({ params }: EventPageProps) {
       )}
 
       <div>
-        <p className="mb-2 text-xs font-medium uppercase tracking-wide text-indigo-600">
+        <p className="mb-2 text-xs font-bold uppercase tracking-wide text-brand-ink">
           {eventDateRangeLabel(event.date_start, event.date_end)}
         </p>
-        <h1 className="mb-1 text-2xl font-bold md:text-3xl">{event.name}</h1>
+        <h1 className="mb-1 font-display text-2xl font-extrabold text-ink md:text-3xl">{event.name}</h1>
       </div>
 
       {/* Infos clés */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-2xl border border-gray-100 bg-white p-4">
-          <p className="text-xs text-gray-500">Âge</p>
+        <div className="rounded-2xl bg-white p-4 shadow-card">
+          <p className="text-xs text-muted">Âge</p>
           <p className="font-semibold">👶 {ageRangeLabel(event.age_min, event.age_max)}</p>
         </div>
-        <div className="rounded-2xl border border-gray-100 bg-white p-4">
-          <p className="text-xs text-gray-500">Prix</p>
+        <div className="rounded-2xl bg-white p-4 shadow-card">
+          <p className="text-xs text-muted">Prix</p>
           <p className="font-semibold">💶 {priceLabel(event.price_min, event.price_max)}</p>
         </div>
-        <div className="rounded-2xl border border-gray-100 bg-white p-4">
-          <p className="text-xs text-gray-500">Lieu</p>
+        <div className="rounded-2xl bg-white p-4 shadow-card">
+          <p className="text-xs text-muted">Lieu</p>
           <p className="text-sm font-semibold">📍 {venue || 'Lieu non précisé'}</p>
         </div>
       </div>
 
       {event.description && (
         <section>
-          <h2 className="mb-2 font-semibold">À propos</h2>
-          <p className="text-gray-700">{event.description}</p>
+          <h2 className="mb-2 font-display font-bold text-ink">À propos</h2>
+          <p className="text-ink-soft">{event.description}</p>
         </section>
       )}
     </div>

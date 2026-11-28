@@ -34,8 +34,8 @@ function ListePageContent() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="mb-1 text-xl font-bold md:text-2xl">Toutes les activités</h1>
-        <p className="text-sm text-gray-600">
+        <h1 className="mb-1 font-display text-xl font-extrabold text-ink md:text-2xl">Toutes les activités</h1>
+        <p className="text-sm text-muted">
           {loading ? 'Chargement...' : `${activities.length} activité${activities.length > 1 ? 's' : ''} en Île-de-France`}
         </p>
       </div>
@@ -50,7 +50,7 @@ function ListePageContent() {
 // useSearchParams exige une frontière Suspense en Next.js App Router
 export default function ListePage() {
   return (
-    <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-gray-100" />}>
+    <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-surface" />}>
       <ListePageContent />
     </Suspense>
   )
