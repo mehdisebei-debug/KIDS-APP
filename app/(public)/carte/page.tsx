@@ -11,7 +11,7 @@ const ActivityMap = dynamic(() => import('@/components/activity/ActivityMap'), {
     <div
       role="status"
       aria-label="Chargement de la carte"
-      className="h-[70vh] w-full animate-pulse rounded-3xl bg-gray-100 md:h-[72vh]"
+      className="h-[70vh] w-full animate-pulse rounded-3xl bg-surface md:h-[72vh]"
     />
   ),
 })
@@ -33,8 +33,10 @@ export default function CartePage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="mb-1 text-xl font-bold md:text-2xl">Carte des activités</h1>
-        <p className="text-sm text-gray-600">
+        <h1 className="mb-1 font-display text-xl font-extrabold text-ink md:text-2xl">
+          Carte des activités
+        </h1>
+        <p className="text-sm text-muted">
           {loading
             ? 'Chargement des activités...'
             : `${activities.length} activité${activities.length > 1 ? 's' : ''} en Île-de-France`}

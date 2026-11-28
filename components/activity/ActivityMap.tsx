@@ -8,6 +8,9 @@ import 'mapbox-gl/dist/mapbox-gl.css'
 import type { Activity } from '@/lib/types/activity'
 import { CATEGORY_LABELS } from '@/lib/types/activity'
 import { ageRangeLabel, priceLabel } from '@/lib/utils/format'
+import { FOCUS_RING } from '@/lib/utils/styles'
+import EmptyState from '@/components/ui/EmptyState'
+import ErrorState from '@/components/ui/ErrorState'
 
 interface ActivityMapProps {
   activities: Activity[]
@@ -58,27 +61,19 @@ export default function ActivityMap({ activities, loading, error }: ActivityMapP
 
   // État erreur : données indisponibles
   if (error) {
-    return (
-      <div className="rounded-3xl border border-red-100 bg-red-50 p-6 text-center text-red-700">
-        <p className="mb-1 text-3xl">⚠️</p>
-        <p className="font-medium">{error}</p>
-      </div>
-    )
+    return <ErrorState message="Impossible de charger les activités pour le moment." />
   }
 
   // État erreur : pas de token Mapbox, ou carte impossible à initialiser
   if (!MAPBOX_TOKEN || mapError) {
     return (
-      <div className="flex h-[70vh] w-full flex-col items-center justify-center rounded-3xl border border-amber-100 bg-amber-50 p-6 text-center md:h-[72vh]">
-        <p className="mb-2 text-4xl">🗺️</p>
-        <p className="font-medium text-amber-900">Carte indisponible pour le moment</p>
-        <p className="mt-1 max-w-xs text-sm text-amber-800">
-          Réessaie plus tard, ou consulte les activités depuis la{' '}
-          <Link href="/liste" className="font-medium underline">
-            liste
-          </Link>
-          .
-        </p>
+      <div className="flex h-[70vh] w-full items-center justify-center rounded-3xl bg-surface md:h-[72vh]">
+        <EmptyState
+          emoji="🗺️"
+          title="Carte indisponible pour le moment"
+          hint="Réessaie plus tard, ou retrouve toutes les activités dans Explorer."
+          action={{ label: 'Ouvrir Explorer', href: '/liste' }}
+        />
       </div>
     )
   }
@@ -89,9 +84,9 @@ export default function ActivityMap({ activities, loading, error }: ActivityMapP
       <div
         role="status"
         aria-label="Chargement de la carte"
-        className="flex h-[70vh] w-full items-center justify-center rounded-3xl bg-gray-100 md:h-[72vh]"
+        className="flex h-[70vh] w-full items-center justify-center rounded-3xl bg-surface md:h-[72vh]"
       >
-        <span className="h-8 w-8 animate-spin rounded-full border-2 border-gray-300 border-t-indigo-600" />
+        <span className="h-8 w-8 animate-spin rounded-full border-2 border-line border-t-brand" />
         <span className="sr-only">Chargement de la carte...</span>
       </div>
     )
@@ -99,7 +94,7 @@ export default function ActivityMap({ activities, loading, error }: ActivityMapP
 
   return (
     // z-0 : la carte et ses popups restent sous la BottomNav (z-20)
-    <div className="relative z-0 h-[70vh] w-full overflow-hidden rounded-3xl border border-gray-100 md:h-[72vh]">
+    <div className="relative z-0 h-[70vh] w-full overflow-hidden rounded-3xl border border-line md:h-[72vh]">
       <Map
         initialViewState={INITIAL_VIEW_STATE}
         mapStyle={MAP_STYLE}
@@ -134,7 +129,7 @@ export default function ActivityMap({ activities, loading, error }: ActivityMapP
               <button
                 type="button"
                 aria-label={`${activity.name} — ${label}`}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-white text-xl shadow-md transition hover:scale-110"
+                className={`flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-xl shadow-card transition hover:scale-110 ${FOCUS_RING}`}
               >
                 <span aria-hidden="true">{emoji}</span>
               </button>
@@ -154,17 +149,17 @@ export default function ActivityMap({ activities, loading, error }: ActivityMapP
             onClose={() => setSelectedId(null)}
           >
             <div className="space-y-1 pr-2">
-              <p className="text-sm font-semibold text-gray-900">{selectedActivity.name}</p>
-              <p className="text-xs text-gray-600">
+              <p className="font-display text-sm font-bold text-ink">{selectedActivity.name}</p>
+              <p className="text-xs text-ink-soft">
                 {CATEGORY_LABELS[selectedActivity.category].emoji}{' '}
                 {ageRangeLabel(selectedActivity.age_min, selectedActivity.age_max)}
               </p>
-              <p className="text-xs text-gray-600">
+              <p className="text-xs text-ink-soft">
                 {priceLabel(selectedActivity.price_min, selectedActivity.price_max)}
               </p>
               <Link
                 href={`/activite/${selectedActivity.id}`}
-                className="mt-1 inline-block text-xs font-medium text-indigo-600 underline"
+                className={`mt-1 inline-block text-xs font-bold text-brand-ink underline ${FOCUS_RING}`}
               >
                 Voir la fiche
               </Link>
@@ -176,7 +171,7 @@ export default function ActivityMap({ activities, loading, error }: ActivityMapP
       {/* État vide : la carte reste affichée, le message se superpose */}
       {mappableActivities.length === 0 && (
         <div className="pointer-events-none absolute inset-x-4 top-4 flex justify-center">
-          <p className="rounded-full bg-white/95 px-4 py-2 text-center text-sm font-medium text-gray-700 shadow">
+          <p className="rounded-full bg-white/95 px-4 py-2 text-center text-sm font-medium text-ink-soft shadow-card">
             Aucune activité à afficher sur la carte
           </p>
         </div>
