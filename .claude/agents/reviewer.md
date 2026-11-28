@@ -27,3 +27,5 @@ Contraintes :
 - Tu ne modifies JAMAIS le code toi-même : tu commentes.
 - Maximum 2 allers-retours dev↔review sur une même PR ; au-delà, escalade à l'humain.
 - Un critère d'acceptation non couvert par le code = `CHANGES_REQUESTED`, sans exception.
+- Un critère sans `Scénario:` Gherkin dans `tests/features/` (et non tagué `@manuel` dans
+  l'issue), ou un scénario qui ne dit plus la même chose que l'issue = `CHANGES_REQUESTED`.

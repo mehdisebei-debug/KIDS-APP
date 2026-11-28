@@ -18,6 +18,8 @@ MVP ciblé sur l'Île-de-France, enfants de 0 à 6 ans.
 - **State :** Zustand (global) + TanStack Query (server state) — **prévus, pas encore installés**
   (ne pas les ajouter sans accord ; aujourd'hui : Server Components + `useState` dans les hooks)
 - **Déploiement :** Vercel (frontend) — branche main = production automatique
+- **Tests :** Playwright + playwright-bdd — critères d'acceptation en Gherkin français
+  (`tests/features/*.feature`), exécutés dans Chromium en local et en CI
 - **Recherche :** pg_trgm (Supabase natif, pas d'Algolia) — extension activée, utilisée pour les doublons
 - **Auth :**
   - **Admin (en place)** : mot de passe `ADMIN_PASSWORD` + cookie de session signé (`lib/admin-session.ts`),
@@ -68,6 +70,10 @@ kids-app/
 │   ├── import-openagenda.ts    # Import des événements OpenAgenda
 │   ├── utils/
 │   └── sql/                    # SQL versionné, exécuté à la main dans le SQL Editor Supabase
+├── tests/
+│   ├── features/               # Scénarios Gherkin (un .feature par US : <num>-<slug>.feature)
+│   └── steps/                  # Code des phrases Gherkin (common.steps.ts = phrases génériques)
+├── playwright.config.ts        # Config e2e (serveur de test sur :3100, dossier .next-e2e)
 ├── specs/                      # Specs Spec-Kit (001 ingestion, 002 design KidMap, 003 revue admin)
 ├── .specify/                   # Configuration Spec-Kit + constitution (memory/constitution.md)
 └── .claude/                    # Agents, skills et commandes du workflow multi-agents
@@ -140,6 +146,8 @@ npm run dev              # Lance le serveur Next.js sur localhost:3000
 npm run build            # Build production
 npm run type-check       # TypeScript sans compilation
 npm run lint             # ESLint
+npm run test:e2e         # Tests Gherkin (bddgen + Playwright), serveur dédié sur :3100
+npm run test:e2e:ui      # Idem en mode interactif (débogage)
 
 # Import données
 npm run import:openagenda                 # Import événements OpenAgenda (= npx tsx scripts/import-openagenda.ts)
@@ -274,7 +282,19 @@ gh issue edit <num> --remove-label "status: ready" --add-label "status: in-progr
 
 - Branches : `feat/<num>-slug`, `fix/<num>-slug` — toujours depuis `main` à jour.
 - Commits : Conventional Commits en français (`feat:`, `fix:`, `test:`, `chore:`).
-- Avant toute PR : `npm run lint && npm run type-check && npm run build` verts.
+- Avant toute PR : `npm run lint && npm run type-check && npm run build && npm run test:e2e` verts.
+
+### Tests (Gherkin exécutable)
+
+- Le product-owner écrit les critères d'acceptation comme un bloc ```gherkin (`# language: fr`),
+  un `Scénario:` par critère, en réutilisant les phrases de `tests/steps/`.
+- Le developer copie ce bloc dans `tests/features/<num>-<slug>.feature` (tag `@US-<num>`),
+  écrit les steps manquantes, voit les scénarios échouer, puis implémente jusqu'au vert.
+- Reviewer et QA vérifient qu'aucun critère n'est sans scénario ni affaibli. Seuls les scénarios
+  tagués `@manuel` (justifiés dans l'issue) sont vérifiés à la main.
+- Pas de seuil de couverture : la règle est **un scénario par critère**.
+- Ne jamais lancer `npm run build` ni un second `next dev` dans le dépôt pendant que
+  `npm run dev` tourne (cache `.next` partagé → serveur cassé) : utiliser une worktree.
 
 ### Garde-fous
 

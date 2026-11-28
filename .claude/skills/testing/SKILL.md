@@ -5,34 +5,40 @@ description: Stratégie de test et procédure de validation QA des PR du projet 
 
 # Validation QA
 
-## État actuel de l'outillage
+## Outillage
 
-⚠️ **Pas encore de framework de test installé** (Vitest arrivera plus tard).
-En attendant, la validation QA repose sur :
-1. Les checks statiques : `npm run lint && npm run type-check && npm run build` (tous verts).
-2. La CI de la PR : `gh pr checks <num>` (tout vert).
-3. La **vérification manuelle documentée** de chaque critère d'acceptation.
+Tests e2e en **Gherkin** : Playwright + playwright-bdd.
+- `tests/features/<num>-<slug>.feature` : un `Scénario:` par critère d'acceptation (tag `@US-<num>`).
+- `tests/steps/*.steps.ts` : le code des phrases.
+- `npm run test:e2e` lance toute la suite dans Chromium (serveur dédié sur le port 3100,
+  dossier `.next-e2e`) ; la CI la lance aussi sur chaque PR.
 
-Quand Vitest sera installé, chaque critère d'acceptation devra être couvert par un test
-automatisé (unitaire ou e2e) avant tout `QA: GO` — cette section sera mise à jour.
+La validation QA repose sur :
+1. Les checks : `npm run lint && npm run type-check && npm run build && npm run test:e2e` (tous verts).
+2. La CI de la PR : `gh pr checks <num>` (tout vert, job `test` compris : il contient l'e2e).
+3. La **traçabilité** : chaque critère de l'issue ↔ un scénario du `.feature`, même sens.
+4. La **vérification manuelle documentée** uniquement pour les scénarios tagués `@manuel`.
+
+Pas de seuil de couverture de code : la règle est **un scénario par critère**.
 
 ## Procédure
 
 1. `gh pr checkout <num>` — se placer sur la branche.
 2. Lancer les checks statiques ci-dessus.
-3. `npm run dev` puis vérifier chaque critère Gherkin de l'issue liée, un par un :
-   - reproduire le « Étant donné / Quand »,
-   - constater le « Alors » (ou son absence).
-4. Vérifier les cas limites évidents : état vide, erreur réseau simulée, viewport mobile (375px).
-5. Commenter l'**issue** avec le tableau de résultats :
+3. Comparer l'issue et `tests/features/<num>-<slug>.feature` : chaque critère a son scénario,
+   sans affaiblissement (assertion retirée, valeur changée, `@skip`). Un écart = ❌.
+4. `npm run test:e2e` : tous les scénarios passent. Pour les scénarios `@manuel`, reproduire à
+   la main le « Étant donné / Quand » et constater le « Alors ».
+5. Vérifier les cas limites évidents : état vide, erreur réseau simulée, viewport mobile (375px).
+6. Commenter l'**issue** avec le tableau de résultats :
 
 ```markdown
 ## Validation QA — PR #<num>
 | Critère | Résultat | Preuve |
 |---|---|---|
-| 1. <titre> | ✅ | <ce qui a été observé> |
+| 1. <titre> | ✅ | Scénario « <titre> » vert |
 | 2. <titre> | ❌ | <écart constaté> |
-Checks : lint ✅ · type-check ✅ · build ✅ · CI ✅
+Checks : lint ✅ · type-check ✅ · build ✅ · e2e ✅ (N scénarios) · CI ✅
 ```
 
 ## Verdict
