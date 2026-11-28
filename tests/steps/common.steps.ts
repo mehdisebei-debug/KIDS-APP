@@ -9,14 +9,16 @@ Given("l'écran fait {int} px de large", async ({ page }, width: number) => {
 })
 
 Given('le parent ouvre la page {string}', async ({ page }, path: string) => {
+  // goto attend l'événement « load » (scripts de la page téléchargés et exécutés)
   await page.goto(path)
-  // Attend que le JavaScript ait pris la main (liens complétés côté navigateur, etc.)
-  await page.waitForLoadState('networkidle')
 })
 
+// Lien de contenu, sur son libellé EXACT (accessible). Pour la barre d'onglets, utiliser
+// « il touche l'onglet "<libellé>" » : un lien de contenu peut porter le même mot.
 When('il touche le lien {string}', async ({ page }, name: string) => {
-  await page.getByRole('link', { name, exact: false }).filter({ visible: true }).first().click()
-  await page.waitForLoadState('networkidle')
+  const link = page.getByRole('link', { name, exact: true }).filter({ visible: true })
+  await expect(link).toHaveCount(1)
+  await link.click()
 })
 
 Then("l'adresse de la page est {string}", async ({ page }, path: string) => {
@@ -27,7 +29,9 @@ Then('il voit le texte {string}', async ({ page }, text: string) => {
   await expect(page.getByText(text, { exact: false }).filter({ visible: true }).first()).toBeVisible()
 })
 
-Then("il ne voit pas le texte {string}", async ({ page }, text: string) => {
+// Toujours combiner avec une assertion positive dans le même scénario : seule, une absence
+// passerait aussi sur une page en erreur.
+Then('il ne voit pas le texte {string}', async ({ page }, text: string) => {
   await expect(page.getByText(text, { exact: false }).filter({ visible: true })).toHaveCount(0)
 })
 

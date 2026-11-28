@@ -33,8 +33,14 @@ npm run test:e2e:ui     # mode interactif pour déboguer
 npx bddgen && npx playwright test --grep @US-<num>   # seulement l'US en cours
 ```
 Le serveur de test tourne sur le port 3100 avec son propre dossier `.next-e2e` : il ne touche
-pas au `npm run dev` du port 3000. Ne jamais lancer `npm run build` dans le dépôt pendant que
-`npm run dev` tourne (cache `.next` partagé) : faire le build dans une worktree séparée.
+pas au `npm run dev` du port 3000 (le port 3100 doit être libre, aucun serveur n'est réutilisé).
+
+**Local ≠ CI** : en local, le serveur de test lit `.env.local` (token Mapbox, Supabase) ; en CI,
+aucun secret n'est défini (carte « indisponible », pas de Supabase). Un scénario ne doit pas
+dépendre de ces secrets. Pour rejouer les conditions de la CI en local :
+```bash
+rm -rf .next-e2e && NEXT_PUBLIC_MAPBOX_TOKEN= npm run test:e2e
+```
 
 Ordre : écrire le `.feature` et les steps → constater l'échec → implémenter → tout est vert.
 
@@ -62,6 +68,8 @@ Conventional Commits, messages en français :
 npm run lint && npm run type-check && npm run build && npm run test:e2e
 ```
 Les quatre doivent être verts (toute la suite, pas seulement l'US). Sinon, corriger avant de pousser.
+⚠️ Si `npm run dev` tourne dans le dépôt, ne pas y lancer `npm run build` (cache `.next` partagé,
+le serveur casse) : faire le build dans une worktree séparée (`git worktree add …`).
 
 ## La PR
 

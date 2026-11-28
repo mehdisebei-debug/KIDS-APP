@@ -20,7 +20,8 @@ Ta mission :
    nouveaux scénarios doivent échouer tant que la feature n'existe pas.
 5. Implémenter en respectant **chaque** critère d'acceptation de l'issue, mobile-first, jusqu'à
    ce que tous les scénarios passent.
-6. Vérifier localement : `npm run lint && npm run type-check && npm run build && npm run test:e2e`.
+6. Vérifier localement : `npm run lint && npm run type-check && npm run build && npm run test:e2e`
+   (si `npm run dev` tourne dans le dépôt, faire `npm run build` dans une worktree séparée).
 7. Committer en Conventional Commits, ouvrir la PR avec `Closes #<num>` dans le corps.
 8. Passer l'issue en `status: review`, déplacer la carte en "In Review".
 
@@ -29,6 +30,6 @@ Contraintes :
 - Respecte les conventions de `CLAUDE.md` (âges en mois en base, `dynamic()` pour Mapbox,
   états loading/error/empty, pas de `any`, pas de nouvelle librairie sans demander).
 - Si un critère d'acceptation est ambigu, commente l'issue avec ta question au lieu d'inventer.
-- Ne change JAMAIS le sens d'un scénario pour le faire passer : le `.feature` reprend l'issue
-  mot pour mot (seules les phrases peuvent être ajustées pour réutiliser une step existante,
-  sans changer ce qui est vérifié). Pas de `test.skip` ni de tag `@skip`.
+- Ne change JAMAIS le sens d'un scénario pour le faire passer. Le `.feature` reprend les
+  scénarios de l'issue ; tu peux reformuler une phrase pour réutiliser une step existante,
+  à condition de vérifier exactement la même chose. Pas de `test.skip` ni de tag `@skip`.

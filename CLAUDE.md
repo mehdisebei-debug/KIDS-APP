@@ -282,7 +282,8 @@ gh issue edit <num> --remove-label "status: ready" --add-label "status: in-progr
 
 - Branches : `feat/<num>-slug`, `fix/<num>-slug` — toujours depuis `main` à jour.
 - Commits : Conventional Commits en français (`feat:`, `fix:`, `test:`, `chore:`).
-- Avant toute PR : `npm run lint && npm run type-check && npm run build && npm run test:e2e` verts.
+- Avant toute PR : `npm run lint && npm run type-check && npm run build && npm run test:e2e` verts
+  (si `npm run dev` tourne dans le dépôt, faire `npm run build` dans une worktree séparée).
 
 ### Tests (Gherkin exécutable)
 
@@ -293,6 +294,9 @@ gh issue edit <num> --remove-label "status: ready" --add-label "status: in-progr
 - Reviewer et QA vérifient qu'aucun critère n'est sans scénario ni affaibli. Seuls les scénarios
   tagués `@manuel` (justifiés dans l'issue) sont vérifiés à la main.
 - Pas de seuil de couverture : la règle est **un scénario par critère**.
+- Les scénarios `@manuel` restent dans le `.feature` mais ne sont pas exécutés (`tags: 'not @manuel'`).
+- Local ≠ CI : la CI n'a aucun secret (pas de token Mapbox ni de Supabase). Rejouer ses conditions :
+  `rm -rf .next-e2e && NEXT_PUBLIC_MAPBOX_TOKEN= npm run test:e2e`.
 - Ne jamais lancer `npm run build` ni un second `next dev` dans le dépôt pendant que
   `npm run dev` tourne (cache `.next` partagé → serveur cassé) : utiliser une worktree.
 

@@ -14,7 +14,8 @@ Tests e2e en **Gherkin** : Playwright + playwright-bdd.
   dossier `.next-e2e`) ; la CI la lance aussi sur chaque PR.
 
 La validation QA repose sur :
-1. Les checks : `npm run lint && npm run type-check && npm run build && npm run test:e2e` (tous verts).
+1. Les checks : `npm run lint && npm run type-check && npm run build && npm run test:e2e` (tous verts)
+   (si `npm run dev` tourne dans le dépôt, faire `npm run build` dans une worktree séparée).
 2. La CI de la PR : `gh pr checks <num>` (tout vert, job `test` compris : il contient l'e2e).
 3. La **traçabilité** : chaque critère de l'issue ↔ un scénario du `.feature`, même sens.
 4. La **vérification manuelle documentée** uniquement pour les scénarios tagués `@manuel`.

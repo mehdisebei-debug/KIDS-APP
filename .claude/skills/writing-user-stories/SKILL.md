@@ -26,9 +26,9 @@ Fonctionnalité: <titre de l'US>
 
   # Critère 1
   Scénario: <titre court du critère 1>
-    Étant donné le parent ouvre la page "/liste"
-    Quand il touche le lien "Explorer"
-    Alors il voit le texte "Aucun résultat"
+    Étant donné le parent ouvre la page "/carte?categorie=PARC"
+    Quand il touche l'onglet "Explorer"
+    Alors l'adresse de la page est "/liste?categorie=PARC"
 
   # Critère 2
   Scénario: <titre court du critère 2>
@@ -53,9 +53,10 @@ navigateur, en CI à chaque PR. Le texte doit donc être exact.
   Phrases génériques disponibles (`tests/steps/common.steps.ts`) :
   - `l'écran fait <N> px de large`
   - `le parent ouvre la page "<chemin>"`
-  - `il touche le lien "<libellé>"`
+  - `il touche le lien "<libellé exact>"` (lien de contenu) / `il touche l'onglet "<libellé>"` (barre d'onglets)
   - `l'adresse de la page est "<chemin?query>"`
-  - `il voit le texte "<texte>"` / `il ne voit pas le texte "<texte>"`
+  - `il voit le texte "<texte>"` / `il ne voit pas le texte "<texte>"` (une absence s'accompagne
+    toujours d'une présence dans le même scénario, sinon une page en erreur passerait)
   - `la page n'a pas de défilement horizontal`
 - Les valeurs variables (texte, chemin, libellé) sont **entre guillemets droits** `"…"`, les
   nombres sans guillemets : ce sont les paramètres des steps.
@@ -65,7 +66,10 @@ navigateur, en CI à chaque PR. Le texte doit donc être exact.
 - Données : s'appuyer sur des données stables (les données fictives actuelles, ou une donnée
   nommée dans la section « Notes techniques »). Pas de date relative ambiguë.
 - Critère non automatisable (comparaison visuelle à la maquette, ressenti) : tag `@manuel` sur
-  le scénario + commentaire `# manuel : <raison>`. À utiliser rarement.
+  le scénario + commentaire `# manuel : <raison>`. À utiliser rarement. Ces scénarios ne sont pas
+  exécutés ; la QA les vérifie à la main.
+- Pas de dépendance aux secrets : la CI n'a ni token Mapbox ni Supabase. Un critère qui en dépend
+  (carte affichée, données réelles) s'écrit sur ce qui reste observable sans eux, ou passe `@manuel`.
 - 2 à 5 critères par US. Plus de 5 → découper l'US.
 - Toujours inclure un critère pour l'état vide ou l'état d'erreur quand la feature fetch des données.
 - Les âges s'expriment côté utilisateur en années/mois lisibles, mais préciser la conversion

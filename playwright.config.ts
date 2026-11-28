@@ -7,6 +7,9 @@ import { defineBddConfig } from 'playwright-bdd'
 const testDir = defineBddConfig({
   features: 'tests/features/**/*.feature',
   steps: 'tests/steps/**/*.ts',
+  // Les scénarios @manuel (non automatisables, justifiés dans l'issue) sont vérifiés à la main
+  // par la QA : ils restent dans les .feature pour la traçabilité mais ne sont pas exécutés.
+  tags: 'not @manuel',
 })
 
 const PORT = 3100
@@ -16,7 +19,8 @@ export default defineConfig({
   testDir,
   fullyParallel: true,
   forbidOnly: isCI,
-  retries: isCI ? 1 : 0,
+  // Pas de nouvel essai automatique : un test instable doit se voir et être corrigé.
+  retries: 0,
   reporter: isCI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
@@ -39,7 +43,9 @@ export default defineConfig({
     command: isCI ? `npx next start -p ${PORT}` : `npx next dev -p ${PORT}`,
     url: `http://localhost:${PORT}`,
     env: { NEXT_DIST_DIR: isCI ? '.next' : '.next-e2e' },
-    reuseExistingServer: !isCI,
+    // Jamais de réutilisation : un serveur inconnu déjà sur le port 3100 ferait tester un autre
+    // code. Si le port est pris, Playwright s'arrête avec une erreur explicite.
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 })

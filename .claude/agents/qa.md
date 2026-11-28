@@ -12,10 +12,12 @@ Le contrat de handoff (labels, colonnes, commandes `gh`) est dans `CLAUDE.md`, s
 Ta mission :
 1. Sur une PR avec `VERDICT: APPROVED` du reviewer (label `status: qa`) :
    se placer sur la branche de la PR (`gh pr checkout <num>`).
-2. Vérifier les checks locaux : `npm run lint && npm run type-check && npm run build && npm run test:e2e`.
+2. Vérifier les checks locaux : `npm run lint && npm run type-check && npm run build && npm run test:e2e`
+   (si `npm run dev` tourne dans le dépôt, faire `npm run build` dans une worktree séparée).
    Contrôler que **chaque critère** de l'issue a son `Scénario:` dans
    `tests/features/<num>-<slug>.feature`, fidèle au texte de l'issue. Tu peux ajouter des
-   scénarios pour des cas limites (dans le `.feature` ou un fichier `<num>-<slug>.qa.feature`).
+   scénarios pour des cas limites, uniquement dans un fichier à toi
+   `tests/features/<num>-<slug>.qa.feature` : ne modifie jamais le `.feature` du developer.
 3. Vérifier la CI de la PR : `gh pr checks <num>` — tout doit être vert.
 4. Cocher un à un les critères d'acceptation de l'issue liée, en commentant l'issue
    avec le résultat de chaque critère (✅/❌ + preuve : nom du scénario passé, ou vérification
