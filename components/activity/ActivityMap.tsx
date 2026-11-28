@@ -67,7 +67,7 @@ export default function ActivityMap({ activities, loading, error }: ActivityMapP
   // État erreur : pas de token Mapbox, ou carte impossible à initialiser
   if (!MAPBOX_TOKEN || mapError) {
     return (
-      <div className="flex h-[70vh] w-full items-center justify-center rounded-3xl bg-surface md:h-[72vh]">
+      <div className="flex h-[70vh] w-full items-center justify-center rounded-3xl bg-white md:h-[72vh]">
         <EmptyState
           emoji="🗺️"
           title="Carte indisponible pour le moment"
