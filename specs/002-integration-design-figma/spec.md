@@ -44,6 +44,16 @@ conservant les données réelles et les parcours existants.
   cartes, ni panneau bas, ni fiche) ; la géolocalisation sert uniquement au recentrage de la
   carte (FR-007, Assumptions).
 
+### Session 2026-11-28
+
+- Q: La story de fondations (lot 1, story 1a, issue #21) doit-elle déjà supprimer l'indigo des
+  écrans existants ? → A: Non. Elle garantit le fond crème et les deux polices sur tous les
+  écrans publics ; l'indigo des composants existants est toléré jusqu'à la story qui redessine
+  chaque écran (FR-008, SC-002).
+- Q: L'espace admin doit-il garder exactement son ancienne police et sa couleur de texte ? → A: Non.
+  Il garde sa mise en page, ses couleurs et sa propre coquille, sans en-tête ni navigation
+  publics, mais hérite des nouvelles polices et de la couleur de texte principale (Edge Cases).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Une identité visuelle « KidMap Paris » cohérente (Priority: P1)
@@ -234,7 +244,9 @@ desktop et l'absence de défilement horizontal.
 - Date de naissance dans le futur ou enfant de plus de 6 ans : la saisie est refusée ou un message
   indique que l'app cible les 0–6 ans, et aucune tranche n'est présélectionnée au-delà.
 - Un ancien lien vers l'accueil ou la liste : il mène à l'onglet équivalent (Carte, Explorer).
-- L'espace d'administration (`/admin`) n'est pas concerné.
+- L'espace d'administration (`/admin`) n'est pas redessiné : il garde sa mise en page, ses
+  couleurs et sa propre coquille, sans l'en-tête ni la navigation publics ; il hérite seulement
+  des nouvelles polices et de la couleur de texte principale, et doit rester lisible.
 
 ## Requirements *(mandatory)*
 
@@ -277,6 +289,9 @@ desktop et l'absence de défilement horizontal.
   - **Lot 3** : Favoris et Profil enfant (US4) ;
   - **Lot 4** : version desktop (US5) ;
   - **Lot 5 — basse priorité, à discuter** : connexion du parent (US6, US7).
+  Au sein du lot 1, la story de fondations (1a) livre fond crème, polices, jetons et composants
+  de base ; les écrans existants gardent leurs couleurs actuelles (indigo) jusqu'à la story qui
+  les redessine.
   Le lot 3 dépend de la connexion : tant que le lot 5 n'est pas tranché et livré, les onglets
   Favoris et Profil restent masqués, et le lot 4 peut être livré avant le lot 3.
 
@@ -326,7 +341,8 @@ desktop et l'absence de défilement horizontal.
 
 - **SC-001**: 100 % des écrans du périmètre sont validés visuellement par le porteur du projet
   face à la maquette, à 375 px de large.
-- **SC-002**: 0 couleur ni police utilisée sur les écrans publics en dehors des fondations.
+- **SC-002**: 0 couleur ni police utilisée sur les écrans publics en dehors des fondations, mesuré
+  à la fin du lot 1 (et non après la seule story de fondations).
 - **SC-003**: 0 écran public présentant un défilement horizontal à 375 px.
 - **SC-004**: 100 % des fonctions publiques existantes restent accessibles après la refonte.
 - **SC-005**: Un parent testeur trouve une activité adaptée à l'âge de son enfant depuis la
