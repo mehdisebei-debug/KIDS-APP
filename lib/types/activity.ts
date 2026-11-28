@@ -46,3 +46,21 @@ export const CATEGORY_LABELS: Record<Category, { label: string; emoji: string }>
   RESTAURANT: { label: 'Restaurants family-friendly', emoji: '🍽️' },
   EVENEMENT: { label: 'Événements', emoji: '🎪' },
 }
+
+// Style visuel propre à chaque catégorie (specs/002-integration-design-figma/data-model.md §2).
+// Les classes Tailwind sont écrites EN ENTIER : Tailwind ne détecte pas les classes
+// construites dynamiquement (ex. `bg-${color}`), elles seraient absentes du CSS final.
+export interface CategoryStyle {
+  solid: string // fond plein (marqueur de carte)
+  bg: string // fond clair (badge, puce active teintée)
+  text: string // couleur de texte, contraste AA sur `bg`
+}
+
+export const CATEGORY_STYLES: Record<Category, CategoryStyle> = {
+  PARC: { solid: 'bg-[#2A9D5C]', bg: 'bg-[#E8F7EF]', text: 'text-[#1F7A47]' },
+  SPECTACLE: { solid: 'bg-[#BB2D6E]', bg: 'bg-[#FAEDF4]', text: 'text-[#BB2D6E]' },
+  ATELIER: { solid: 'bg-[#D4621A]', bg: 'bg-[#FDF0E6]', text: 'text-[#B4501A]' },
+  AIRE_JEUX: { solid: 'bg-[#1A7FC1]', bg: 'bg-[#E5F3FB]', text: 'text-[#146AA3]' },
+  RESTAURANT: { solid: 'bg-[#9B5C1A]', bg: 'bg-[#FDF2E9]', text: 'text-[#9B5C1A]' },
+  EVENEMENT: { solid: 'bg-[#6B4FBB]', bg: 'bg-[#F0ECF9]', text: 'text-[#6B4FBB]' },
+}
