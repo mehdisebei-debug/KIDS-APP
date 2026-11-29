@@ -19,12 +19,21 @@ description: Méthode pour rédiger des User Stories INVEST avec critères d'acc
 
 ## Critères d'acceptation
 
-### Critère 1 : <titre court>
-Étant donné <contexte initial>
-Quand <action de l'utilisateur>
-Alors <résultat observable dans l'UI>
+```gherkin
+# language: fr
+@US-<num>
+Fonctionnalité: <titre de l'US>
 
-### Critère 2 : ...
+  # Critère 1
+  Scénario: <titre court du critère 1>
+    Étant donné le parent ouvre la page "/carte?categorie=PARC"
+    Quand il touche l'onglet "Explorer"
+    Alors l'adresse de la page est "/liste?categorie=PARC"
+
+  # Critère 2
+  Scénario: <titre court du critère 2>
+    ...
+```
 
 ## Notes techniques (optionnel)
 <contraintes connues : composants concernés, RPC Supabase, etc.>
@@ -32,8 +41,35 @@ Alors <résultat observable dans l'UI>
 
 ## Règles Gherkin
 
-- Chaque « Alors » décrit un résultat **observable** (élément visible, navigation, message) —
-  jamais un détail d'implémentation (« le state est mis à jour » est interdit).
+Les critères sont **exécutés** : le developer copie le bloc dans
+`tests/features/<num>-<slug>.feature`, et Playwright (via playwright-bdd) le joue dans un vrai
+navigateur, en CI à chaque PR. Le texte doit donc être exact.
+
+- Mots-clés français exacts : `Fonctionnalité:`, `Contexte:`, `Scénario:`, `Plan du Scénario:`
+  + `Exemples:`, `Étant donné`, `Quand`, `Alors`, `Et`, `Mais`. Première ligne : `# language: fr`.
+- **Un `Scénario:` par critère**, précédé d'un commentaire `# Critère N`. Un critère qui se
+  décline sur plusieurs pages ou valeurs → `Plan du Scénario:` + tableau `Exemples:`.
+- **Réutiliser les phrases existantes** avant d'en inventer : `grep -h "Given\|When\|Then" tests/steps/*.ts`.
+  Phrases génériques disponibles (`tests/steps/common.steps.ts`) :
+  - `l'écran fait <N> px de large`
+  - `le parent ouvre la page "<chemin>"`
+  - `il touche le lien "<libellé exact>"` (lien de contenu) / `il touche l'onglet "<libellé>"` (barre d'onglets)
+  - `l'adresse de la page est "<chemin?query>"`
+  - `il voit le texte "<texte>"` / `il ne voit pas le texte "<texte>"` (une absence s'accompagne
+    toujours d'une présence dans le même scénario, sinon une page en erreur passerait)
+  - `la page n'a pas de défilement horizontal`
+- Les valeurs variables (texte, chemin, libellé) sont **entre guillemets droits** `"…"`, les
+  nombres sans guillemets : ce sont les paramètres des steps.
+- Chaque « Alors » décrit un résultat **observable** (texte visible, URL, élément affiché ou
+  masqué, couleur précise si le critère porte sur le design) — jamais un détail
+  d'implémentation (« le state est mis à jour » est interdit).
+- Données : s'appuyer sur des données stables (les données fictives actuelles, ou une donnée
+  nommée dans la section « Notes techniques »). Pas de date relative ambiguë.
+- Critère non automatisable (comparaison visuelle à la maquette, ressenti) : tag `@manuel` sur
+  le scénario + commentaire `# manuel : <raison>`. À utiliser rarement. Ces scénarios ne sont pas
+  exécutés ; la QA les vérifie à la main.
+- Pas de dépendance aux secrets : la CI n'a ni token Mapbox ni Supabase. Un critère qui en dépend
+  (carte affichée, données réelles) s'écrit sur ce qui reste observable sans eux, ou passe `@manuel`.
 - 2 à 5 critères par US. Plus de 5 → découper l'US.
 - Toujours inclure un critère pour l'état vide ou l'état d'erreur quand la feature fetch des données.
 - Les âges s'expriment côté utilisateur en années/mois lisibles, mais préciser la conversion
@@ -46,7 +82,7 @@ Alors <résultat observable dans l'UI>
 - [ ] **V**aluable — bénéfice clair pour le parent
 - [ ] **E**stimable — le dev peut estimer sans question majeure
 - [ ] **S**mall — < 1–2 jours de dev solo à temps partiel, sinon découper
-- [ ] **T**estable — chaque critère est vérifiable par un test ou une manipulation
+- [ ] **T**estable — chaque critère est un `Scénario:` Gherkin exécutable (ou `@manuel` justifié)
 
 ## Labels à poser
 
