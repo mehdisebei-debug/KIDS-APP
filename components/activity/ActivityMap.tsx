@@ -9,6 +9,7 @@ import type { Activity } from '@/lib/types/activity'
 import { CATEGORY_LABELS } from '@/lib/types/activity'
 import { ageRangeLabel, priceLabel } from '@/lib/utils/format'
 import { FOCUS_RING } from '@/lib/utils/styles'
+import NoActivityYet from '@/components/activity/NoActivityYet'
 import EmptyState from '@/components/ui/EmptyState'
 import ErrorState from '@/components/ui/ErrorState'
 
@@ -62,6 +63,15 @@ export default function ActivityMap({ activities, loading, error }: ActivityMapP
   // État erreur : données indisponibles
   if (error) {
     return <ErrorState message="Impossible de charger les activités pour le moment." />
+  }
+
+  // État vide : rien n'est publié, une carte nue n'aiderait pas le parent
+  if (!loading && activities.length === 0) {
+    return (
+      <div className="flex h-[70vh] w-full items-center justify-center rounded-3xl bg-white md:h-[72vh]">
+        <NoActivityYet />
+      </div>
+    )
   }
 
   // État erreur : pas de token Mapbox, ou carte impossible à initialiser
@@ -168,7 +178,7 @@ export default function ActivityMap({ activities, loading, error }: ActivityMapP
         )}
       </Map>
 
-      {/* État vide : la carte reste affichée, le message se superpose */}
+      {/* Aucune activité localisable : la carte reste affichée, le message se superpose */}
       {mappableActivities.length === 0 && (
         <div className="pointer-events-none absolute inset-x-4 top-4 flex justify-center">
           <p className="rounded-full bg-white/95 px-4 py-2 text-center text-sm font-medium text-ink-soft shadow-card">

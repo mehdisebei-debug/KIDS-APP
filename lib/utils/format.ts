@@ -1,24 +1,38 @@
 // Helpers de formatage — âges stockés en mois en base, affichés en années dans l'UI
 
-export function monthsToYearsLabel(months: number): string {
-  if (months === 0) return 'dès la naissance'
-  if (months < 12) return `${months} mois`
+// Âge exact en mois tant qu'il ne tombe pas sur une année ronde (jusqu'à 3 ans), sinon en années
+function splitAge(months: number): { value: number; unit: string } {
+  if (months > 0 && months < 36 && months % 12 !== 0) return { value: months, unit: 'mois' }
   const years = Math.floor(months / 12)
-  return `${years} an${years > 1 ? 's' : ''}`
+  return { value: years, unit: years > 1 ? 'ans' : 'an' }
 }
 
-// Ex : "0 - 6 ans" ou "18 mois - 4 ans"
+// Ex : "0 - 6 ans", "18 mois - 4 ans", "6 - 9 mois" ou "1 an - 18 mois"
 export function ageRangeLabel(ageMinMonths: number, ageMaxMonths: number): string {
-  const min = ageMinMonths < 12 && ageMinMonths > 0 ? `${ageMinMonths} mois` : `${Math.floor(ageMinMonths / 12)}`
-  const max = monthsToYearsLabel(ageMaxMonths)
-  if (ageMinMonths === 0) return `0 - ${max}`
-  return `${min} - ${max}`
+  if (ageMaxMonths === 0) return 'Dès la naissance'
+
+  const min = splitAge(ageMinMonths)
+  const max = splitAge(ageMaxMonths)
+  const maxLabel = `${max.value} ${max.unit}`
+
+  if (min.value === max.value && min.unit === max.unit) return maxLabel
+  // L'unité du minimum n'est répétée que si elle diffère (mois / années)
+  const sameUnit = ageMinMonths === 0 || (min.unit === 'mois') === (max.unit === 'mois')
+  return sameUnit ? `${min.value} - ${maxLabel}` : `${min.value} ${min.unit} - ${maxLabel}`
+}
+
+// Ex : 12 → "12", 12.5 → "12,50"
+function formatAmount(amount: number): string {
+  return amount.toLocaleString('fr-FR', {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  })
 }
 
 export function priceLabel(priceMin: number, priceMax: number): string {
   if (priceMin === 0 && priceMax === 0) return 'Gratuit'
-  if (priceMin === priceMax) return `${priceMin} €`
-  return `${priceMin} - ${priceMax} €`
+  if (priceMin === priceMax) return `${formatAmount(priceMin)} €`
+  return `${formatAmount(priceMin)} - ${formatAmount(priceMax)} €`
 }
 
 // Conversion années (UI) → mois (base) pour les filtres
@@ -28,7 +42,7 @@ export function yearsToMonths(years: number): number {
 
 // Normalise une chaîne pour la comparaison : sans accents, sans casse, sans ponctuation/espaces
 // (ex : "Saint-Ouen" et "SAINT OUEN" deviennent tous deux "saintouen")
-function normalizeForComparison(value: string): string {
+export function normalizeForComparison(value: string): string {
   return value
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
@@ -44,7 +58,7 @@ function isAlreadyIncluded(haystack: string, needle: string | null): boolean {
   return normalizeForComparison(haystack).includes(normalizedNeedle)
 }
 
-// Lieu complet d'un événement : nom du lieu (si renseigné), adresse, puis code postal + ville
+// Lieu complet d'un événement ou d'une activité : nom du lieu (si renseigné), adresse, puis code postal + ville
 // Ex : "Parc de la Villette, 211 Avenue Jean Jaurès, 75019 Paris"
 // L'API OpenAgenda renvoie souvent une `address` qui contient déjà le code postal et/ou la
 // ville (ex. "20 Rue de Poissy, 75005 Paris, France") : on ne les ré-ajoute donc que s'ils ne

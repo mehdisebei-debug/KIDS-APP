@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import type { Activity, FilterState } from '@/lib/types/activity'
-import { MOCK_ACTIVITIES } from '@/lib/data/mock-activities'
-import { yearsToMonths } from '@/lib/utils/format'
 
 interface UseActivitiesResult {
   activities: Activity[]
@@ -11,56 +9,56 @@ interface UseActivitiesResult {
   error: string | null
 }
 
-// Hook de récupération des activités — version mock.
-// Simule un petit délai réseau pour préparer le branchement Supabase plus tard.
+// Pendant la saisie d'une recherche, on attend une courte pause avant d'appeler le serveur
+const SEARCH_DELAY_MS = 250
+
+function buildUrl(filters: FilterState): string {
+  // Âges envoyés en années : la conversion en mois est faite une seule fois, côté serveur
+  const params = new URLSearchParams({
+    age_min: String(filters.age_min),
+    age_max: String(filters.age_max),
+  })
+  if (filters.category) params.set('category', filters.category)
+  if (filters.price_max !== null) params.set('price_max', String(filters.price_max))
+  const search = filters.search_query.trim()
+  if (search) params.set('search', search)
+  return `/api/activities?${params}`
+}
+
+// Activités publiées correspondant aux filtres, lues via /api/activities.
+// `filters` doit être une référence stable (state ou constante) : chaque nouvel objet relance l'appel.
 export default function useActivities(filters: FilterState): UseActivitiesResult {
   const [activities, setActivities] = useState<Activity[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    let cancelled = false
+    // Annule l'appel en cours si les filtres changent : une réponse lente et périmée
+    // ne peut pas écraser la plus récente
+    const controller = new AbortController()
+
+    async function load() {
+      try {
+        const response = await fetch(buildUrl(filters), { signal: controller.signal })
+        if (!response.ok) throw new Error(`HTTP ${response.status}`)
+        const body = (await response.json()) as { activities: Activity[] }
+        if (controller.signal.aborted) return
+        setActivities(body.activities)
+      } catch {
+        if (controller.signal.aborted) return
+        setActivities([])
+        setError('Impossible de charger les activités.')
+      }
+      setLoading(false)
+    }
+
     setLoading(true)
     setError(null)
-
-    const timer = setTimeout(() => {
-      try {
-        // Les filtres d'âge UI sont en années → conversion en mois pour matcher la "base"
-        const filterMinMonths = yearsToMonths(filters.age_min)
-        const filterMaxMonths = yearsToMonths(filters.age_max)
-        const query = filters.search_query.trim().toLowerCase()
-
-        const results = MOCK_ACTIVITIES.filter((activity) => {
-          if (filters.category && activity.category !== filters.category) return false
-          // Chevauchement des tranches d'âge (activité vs filtre)
-          if (activity.age_max < filterMinMonths || activity.age_min > filterMaxMonths) return false
-          if (filters.price_max !== null && activity.price_min > filters.price_max) return false
-          if (
-            query &&
-            !activity.name.toLowerCase().includes(query) &&
-            !activity.description.toLowerCase().includes(query) &&
-            !activity.tags.some((tag) => tag.toLowerCase().includes(query))
-          ) {
-            return false
-          }
-          return true
-        })
-
-        if (!cancelled) {
-          setActivities(results)
-          setLoading(false)
-        }
-      } catch {
-        if (!cancelled) {
-          setError('Impossible de charger les activités.')
-          setLoading(false)
-        }
-      }
-    }, 300)
+    const timer = setTimeout(load, filters.search_query ? SEARCH_DELAY_MS : 0)
 
     return () => {
-      cancelled = true
       clearTimeout(timer)
+      controller.abort()
     }
   }, [filters])
 

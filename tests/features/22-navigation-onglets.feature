@@ -19,15 +19,18 @@ Fonctionnalité: En-tête KidMap Paris et navigation en onglets
 
   # Critère 2
   Plan du Scénario: En-tête KidMap Paris sur chaque écran public
-    Étant donné le parent ouvre la page "<page>"
+    Étant donné les activités publiées suivantes:
+      | id                                   | name               | category | age_min | age_max | price_min | price_max | lat     | lng    |
+      | 11111111-1111-4111-8111-111111111111 | [TEST] Parc Étoile | PARC     | 0       | 36      | 0         | 0         | 48.8566 | 2.3522 |
+    Et le parent ouvre la page "<page>"
     Alors l'en-tête montre le logo, "KidMap Paris" et "Île-de-France"
     Et l'en-tête n'a ni cloche ni avatar
 
     Exemples:
-      | page        |
-      | /carte      |
-      | /liste      |
-      | /activite/1 |
+      | page                                           |
+      | /carte                                         |
+      | /liste                                         |
+      | /activite/11111111-1111-4111-8111-111111111111 |
 
   # Critère 3 (périmètre réduit : la query string suit le changement d'onglet)
   Scénario: De la Carte vers Explorer en gardant la catégorie

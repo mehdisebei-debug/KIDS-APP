@@ -27,8 +27,9 @@ MVP ciblé sur l'Île-de-France, enfants de 0 à 6 ans.
   - **Parents (prévu)** : Supabase Auth (email + Google OAuth), pas encore en place
 - **Spécifications :** GitHub Spec-Kit (`.specify/`, une spec par dossier dans `specs/`)
 
-> **État actuel (2026-11-24)** : les pages publiques lisent encore des données fictives
-> (`lib/data/mock-activities.ts`). Le branchement sur la table `activities` est l'issue #35.
+> **État actuel (2026-12-31)** : les pages publiques lisent la table `activities` (#35). Elle reste
+> vide tant que la publication depuis l'admin (#33) n'est pas livrée : les écrans affichent alors
+> leur état vide.
 
 ---
 
@@ -42,14 +43,15 @@ kids-app/
 ├── app/                        # Next.js App Router
 │   ├── (public)/               # Routes publiques
 │   │   ├── page.tsx            # Accueil (événements à venir lus dans Supabase)
-│   │   ├── liste/page.tsx      # Mode liste (données mock, voir #35)
-│   │   ├── carte/page.tsx      # Mode carte (données mock, voir #35)
-│   │   ├── activite/[id]/      # Fiche détail activité (données mock, voir #35)
+│   │   ├── liste/page.tsx      # Mode liste (via /api/activities)
+│   │   ├── carte/page.tsx      # Mode carte (via /api/activities)
+│   │   ├── activite/[id]/      # Fiche détail activité (table activities)
 │   │   └── evenement/[id]/     # Fiche détail événement (table events)
 │   ├── admin/                  # Espace admin protégé par middleware.ts
 │   │   ├── login/              # Connexion par mot de passe
 │   │   ├── events/             # CRUD événements + import OpenAgenda
 │   │   └── brouillons/         # (prévu, specs/003, #31 à #34) revue des brouillons
+│   ├── api/activities/         # GET : activités filtrées, appelé par useActivities
 │   ├── (auth)/profil/          # (prévu) profil parent + favoris
 │   ├── layout.tsx
 │   └── globals.css
@@ -61,10 +63,10 @@ kids-app/
 ├── lib/
 │   ├── supabase/server.ts      # Clients serveur (service_role et anon) ; pas de client navigateur
 │   ├── admin-session.ts        # Signature / vérification du cookie admin
-│   ├── data/mock-activities.ts # Données fictives (à retirer avec #35)
+│   ├── data/activities.ts      # Lecture des activités publiées (serveur, clé anon)
 │   ├── types/                  # Types partagés (activity.ts, event.ts)
 │   └── utils/format.ts         # Formatters (âge, prix, lieu, dates)
-├── hooks/                      # useActivities (mock)
+├── hooks/                      # useActivities (appelle /api/activities)
 ├── middleware.ts               # Protection des routes /admin/*
 ├── scripts/
 │   ├── import-openagenda.ts    # Import des événements OpenAgenda
@@ -72,6 +74,7 @@ kids-app/
 │   └── sql/                    # SQL versionné, exécuté à la main dans le SQL Editor Supabase
 ├── tests/
 │   ├── features/               # Scénarios Gherkin (un .feature par US : <num>-<slug>.feature)
+│   ├── support/                # Faux Supabase des tests (fake-supabase.ts, port 3101)
 │   └── steps/                  # Code des phrases Gherkin (common.steps.ts = phrases génériques)
 ├── playwright.config.ts        # Config e2e (serveur de test sur :3100, dossier .next-e2e)
 ├── specs/                      # Specs Spec-Kit (001 ingestion, 002 design KidMap, 003 revue admin)
@@ -89,7 +92,7 @@ type Category = 'PARC' | 'SPECTACLE' | 'ATELIER' | 'AIRE_JEUX' | 'RESTAURANT' | 
 interface Activity {
   id: string
   name: string
-  description: string
+  description: string | null
   category: Category
   age_min: number        // en mois (ex: 0, 6, 12, 24, 36...)
   age_max: number        // en mois
@@ -107,8 +110,8 @@ interface Activity {
   source: string
   created_at: string
 }
-// ⚠️ La table `activities` a aussi city, postal_code, venue_name, date_start, date_end,
-// source_url, et plusieurs colonnes nullables : ce type est à aligner sur la table (#35).
+// Extrait : la définition complète (city, postal_code, venue_name, date_start, date_end,
+// source_url, champs nullables) est dans lib/types/activity.ts, alignée sur la table.
 // Le brouillon d'ingestion (`activities_drafts`) est décrit dans
 // specs/003-admin-revue-brouillons/data-model.md.
 
@@ -295,7 +298,9 @@ gh issue edit <num> --remove-label "status: ready" --add-label "status: in-progr
   tagués `@manuel` (justifiés dans l'issue) sont vérifiés à la main.
 - Pas de seuil de couverture : la règle est **un scénario par critère**.
 - Les scénarios `@manuel` restent dans le `.feature` mais ne sont pas exécutés (`tags: 'not @manuel'`).
-- Local ≠ CI : la CI n'a aucun secret (pas de token Mapbox ni de Supabase). Rejouer ses conditions :
+- Les tests n'utilisent jamais la vraie base : ils lisent un faux Supabase, vidé avant chaque
+  scénario. Déclarer les données dans le scénario (« les activités publiées suivantes: »).
+- Local ≠ CI : la CI n'a aucun secret (pas de token Mapbox). Rejouer ses conditions :
   `rm -rf .next-e2e && NEXT_PUBLIC_MAPBOX_TOKEN= npm run test:e2e`.
 - Ne jamais lancer `npm run build` ni un second `next dev` dans le dépôt pendant que
   `npm run dev` tourne (cache `.next` partagé → serveur cassé) : utiliser une worktree.

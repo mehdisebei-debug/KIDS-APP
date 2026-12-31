@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { Category } from '@/lib/types/activity'
 import { CATEGORY_LABELS } from '@/lib/types/activity'
 import type { EventRow } from '@/lib/types/event'
-import { MOCK_ACTIVITIES } from '@/lib/data/mock-activities'
+import { getFeaturedActivities } from '@/lib/data/activities'
 import { createPublicServerClient } from '@/lib/supabase/server'
 import ActivityCard from '@/components/activity/ActivityCard'
 import EventCard from '@/components/activity/EventCard'
@@ -33,12 +33,12 @@ async function getUpcomingEvents(): Promise<{ events: EventRow[]; error: string 
 // Page d'accueil — Server Component async : les données Supabase sont chargées
 // côté serveur pendant le rendu (spécificité Next.js, pas de useEffect)
 export default async function HomePage() {
-  const { events, error: eventsError } = await getUpcomingEvents()
+  // Deux lectures en parallèle et indépendantes : la panne de l'une ne masque pas l'autre
+  const [{ events, error: eventsError }, { activities: featured, error: featuredError }] =
+    await Promise.all([getUpcomingEvents(), getFeaturedActivities(3)])
 
-  // Mise en avant : les mieux notées
-  const featured = [...MOCK_ACTIVITIES]
-    .sort((a, b) => b.avg_rating - a.avg_rating)
-    .slice(0, 3)
+  // « Les mieux notées » n'a de sens que s'il existe des avis
+  const hasReviews = featured.some((activity) => activity.reviews_count > 0)
 
   return (
     <div className="space-y-10">
@@ -118,16 +118,28 @@ export default async function HomePage() {
       {/* Activités mises en avant */}
       <section>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-lg font-bold text-ink md:text-xl">Les mieux notées</h2>
+          <h2 className="font-display text-lg font-bold text-ink md:text-xl">
+            {hasReviews ? 'Les mieux notées' : 'À découvrir'}
+          </h2>
           <Link href="/liste" className="text-sm font-bold text-brand-ink hover:underline">
             Tout voir →
           </Link>
         </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {featured.map((activity) => (
-            <ActivityCard key={activity.id} activity={activity} />
-          ))}
-        </div>
+        {featuredError ? (
+          <p className="rounded-2xl bg-white p-6 text-sm text-muted shadow-card">
+            Impossible de charger les activités pour le moment.
+          </p>
+        ) : featured.length === 0 ? (
+          <p className="rounded-2xl bg-white p-6 text-sm text-muted shadow-card">
+            Aucune activité pour l&apos;instant — revenez bientôt !
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {featured.map((activity) => (
+              <ActivityCard key={activity.id} activity={activity} />
+            ))}
+          </div>
+        )}
       </section>
     </div>
   )
