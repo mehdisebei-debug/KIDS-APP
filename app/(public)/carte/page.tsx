@@ -37,9 +37,11 @@ export default function CartePage() {
           Carte des activités
         </h1>
         <p className="text-sm text-muted">
-          {loading
-            ? 'Chargement des activités...'
-            : `${activities.length} activité${activities.length > 1 ? 's' : ''} en Île-de-France`}
+          {error
+            ? 'Activités indisponibles'
+            : loading
+              ? 'Chargement des activités...'
+              : `${activities.length} activité${activities.length > 1 ? 's' : ''} en Île-de-France`}
         </p>
       </div>
 

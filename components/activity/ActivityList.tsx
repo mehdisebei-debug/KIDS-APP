@@ -2,6 +2,7 @@
 
 import type { Activity } from '@/lib/types/activity'
 import ActivityCard from '@/components/activity/ActivityCard'
+import NoActivityYet from '@/components/activity/NoActivityYet'
 import EmptyState from '@/components/ui/EmptyState'
 import ErrorState from '@/components/ui/ErrorState'
 
@@ -9,9 +10,10 @@ interface ActivityListProps {
   activities: Activity[]
   loading: boolean
   error: string | null
+  hasActiveFilters: boolean
 }
 
-export default function ActivityList({ activities, loading, error }: ActivityListProps) {
+export default function ActivityList({ activities, loading, error, hasActiveFilters }: ActivityListProps) {
   // État chargement : squelettes de cartes
   if (loading) {
     return (
@@ -30,6 +32,7 @@ export default function ActivityList({ activities, loading, error }: ActivityLis
 
   // État vide
   if (activities.length === 0) {
+    if (!hasActiveFilters) return <NoActivityYet />
     return <EmptyState emoji="🔍" title="Aucune activité trouvée" hint="Essaie d'élargir tes filtres." />
   }
 

@@ -31,18 +31,34 @@ function ListePageContent() {
 
   const { activities, loading, error } = useActivities(filters)
 
+  const hasActiveFilters =
+    filters.category !== null ||
+    filters.price_max !== null ||
+    filters.search_query.trim() !== '' ||
+    filters.age_min !== DEFAULT_FILTERS.age_min ||
+    filters.age_max !== DEFAULT_FILTERS.age_max
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="mb-1 font-display text-xl font-extrabold text-ink md:text-2xl">Toutes les activités</h1>
         <p className="text-sm text-muted">
-          {loading ? 'Chargement...' : `${activities.length} activité${activities.length > 1 ? 's' : ''} en Île-de-France`}
+          {error
+            ? 'Activités indisponibles'
+            : loading
+              ? 'Chargement...'
+              : `${activities.length} activité${activities.length > 1 ? 's' : ''} en Île-de-France`}
         </p>
       </div>
 
       <FilterBar filters={filters} onChange={setFilters} />
 
-      <ActivityList activities={activities} loading={loading} error={error} />
+      <ActivityList
+        activities={activities}
+        loading={loading}
+        error={error}
+        hasActiveFilters={hasActiveFilters}
+      />
     </div>
   )
 }

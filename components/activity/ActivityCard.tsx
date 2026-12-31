@@ -36,15 +36,20 @@ export default function ActivityCard({ activity }: ActivityCardProps) {
 
         <h3 className="mb-1 font-display font-bold text-ink">{activity.name}</h3>
 
-        <p className="mb-3 line-clamp-2 text-sm text-ink-soft">{activity.description}</p>
+        {activity.description && (
+          <p className="mb-3 line-clamp-2 text-sm text-ink-soft">{activity.description}</p>
+        )}
 
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft">
           <span>👶 {ageRangeLabel(activity.age_min, activity.age_max)}</span>
           <span>💶 {priceLabel(activity.price_min, activity.price_max)}</span>
-          <span>
-            ⭐ {activity.avg_rating.toFixed(1)}{' '}
-            <span className="text-muted">({activity.reviews_count})</span>
-          </span>
+          {/* Sans avis, la note vaut 0 en base : ne pas afficher un faux « 0.0 » */}
+          {activity.reviews_count > 0 && (
+            <span>
+              ⭐ {activity.avg_rating.toFixed(1)}{' '}
+              <span className="text-muted">({activity.reviews_count})</span>
+            </span>
+          )}
         </div>
       </div>
     </Link>

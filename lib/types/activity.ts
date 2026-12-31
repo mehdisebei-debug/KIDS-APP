@@ -6,10 +6,12 @@ export type Category =
   | 'RESTAURANT'
   | 'EVENEMENT'
 
+// Activité publiée : reflète les colonnes de la table `activities`
+// (scripts/sql/create-activities-tables.sql)
 export interface Activity {
   id: string
   name: string
-  description: string
+  description: string | null
   category: Category
   age_min: number // en mois (ex: 0, 6, 12, 24, 36...)
   age_max: number // en mois
@@ -18,13 +20,19 @@ export interface Activity {
   lat: number
   lng: number
   address: string
+  city: string | null
+  postal_code: string | null
+  venue_name: string | null
   opening_hours: Record<string, string>
+  date_start: string | null // activités ponctuelles uniquement
+  date_end: string | null
   tags: string[]
   images: string[]
-  avg_rating: number
+  avg_rating: number // 0 tant qu'il n'y a aucun avis (reviews_count = 0)
   reviews_count: number
   verified: boolean
   source: string
+  source_url: string | null
   created_at: string
 }
 
@@ -36,6 +44,9 @@ export interface FilterState {
   price_max: number | null
   search_query: string
 }
+
+// Filtres réellement appliqués en base (la distance attend la fonction get_nearby_activities)
+export type ActivityFilters = Omit<FilterState, 'distance_km'>
 
 // Libellés et emojis affichés dans l'UI pour chaque catégorie
 export const CATEGORY_LABELS: Record<Category, { label: string; emoji: string }> = {

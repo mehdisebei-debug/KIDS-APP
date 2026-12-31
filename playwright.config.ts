@@ -1,5 +1,10 @@
 import { defineConfig, devices } from '@playwright/test'
 import { defineBddConfig } from 'playwright-bdd'
+import {
+  FAKE_ANON_KEY,
+  FAKE_SERVICE_ROLE_KEY,
+  FAKE_SUPABASE_URL,
+} from './tests/support/fake-supabase'
 
 // Tests e2e écrits en Gherkin (fichiers .feature en français) et exécutés par Playwright.
 // `bddgen` transforme chaque .feature en fichier de test dans `.features-gen/` (non versionné),
@@ -17,7 +22,9 @@ const isCI = !!process.env.CI
 
 export default defineConfig({
   testDir,
-  fullyParallel: true,
+  // Un seul worker : tous les scénarios partagent le serveur Next et le faux Supabase, dont
+  // chaque scénario choisit les données. En parallèle, ils se les écraseraient.
+  workers: 1,
   forbidOnly: isCI,
   // Pas de nouvel essai automatique : un test instable doit se voir et être corrigé.
   retries: 0,
@@ -42,7 +49,15 @@ export default defineConfig({
   webServer: {
     command: isCI ? `npx next start -p ${PORT}` : `npx next dev -p ${PORT}`,
     url: `http://localhost:${PORT}`,
-    env: { NEXT_DIST_DIR: isCI ? '.next' : '.next-e2e' },
+    env: {
+      NEXT_DIST_DIR: isCI ? '.next' : '.next-e2e',
+      // Faux Supabase (tests/support/fake-supabase.ts), prioritaire sur `.env.local` : les tests
+      // ne lisent et n'écrivent jamais dans la vraie base.
+      SUPABASE_URL: FAKE_SUPABASE_URL,
+      NEXT_PUBLIC_SUPABASE_URL: FAKE_SUPABASE_URL,
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: FAKE_ANON_KEY,
+      SUPABASE_SERVICE_ROLE_KEY: FAKE_SERVICE_ROLE_KEY,
+    },
     // Jamais de réutilisation : un serveur inconnu déjà sur le port 3100 ferait tester un autre
     // code. Si le port est pris, Playwright s'arrête avec une erreur explicite.
     reuseExistingServer: false,
